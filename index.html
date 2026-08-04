@@ -295,6 +295,23 @@ function pointColor(pts){
   if(pts<=17) return 'var(--lime)';
   return 'var(--grn)';
 }
+// linha de eliminação oficial (feminino) por teste — o que reprova
+const LIMITE = {
+  barra:    'elimina com menos de 1s',
+  abdominal:'elimina com menos de 32 repetições',
+  shuttle:  'elimina acima de 12,22s',
+  corrida:  'elimina acima de 16:26',
+  natacao:  'elimina acima de 1:10',
+};
+// classificação honesta pela régua OFICIAL da prova (0–20)
+function classifyPoints(pts){
+  if(pts===0) return {label:'abaixo do mínimo — eliminação', color:'var(--red)'};
+  if(pts<=12) return {label:'nota mínima · risco de eliminação', color:'var(--amb)'};
+  if(pts<=14) return {label:'abaixo da média', color:'var(--amb)'};
+  if(pts<=16) return {label:'na média', color:'var(--lime)'};
+  if(pts<=18) return {label:'bom', color:'var(--grn)'};
+  return {label:'excelente', color:'var(--grn)'};
+}
 
 /* ---------- plano padrão (semanas 1–6) ---------- */
 function defaultPlan(){
@@ -521,15 +538,20 @@ function resultHTML(block, val){
   if(block.oficial && SCORERS[block.test]){
     const pts=SCORERS[block.test](val);
     if(pts===0){
-      h+=`<span class="pill elim">⚠️ Abaixo do mínimo (0 pt)</span>`;
-      h+=`<div class="note-el">Nesse valor você seria eliminada neste teste — foque a evolução aqui.</div>`;
+      h+=`<span class="pill elim">⚠️ 0 pt · abaixo do mínimo (eliminação)</span>`;
+      h+=`<div class="note-el">Neste valor você seria eliminada neste teste (${LIMITE[block.test]}). É a maior prioridade a evoluir.</div>`;
     }else{
-      h+=`<span class="pill pts" style="background:${pointColor(pts)}">${pts.toFixed(1)} pts</span>`;
+      const c=classifyPoints(pts);
+      h+=`<span class="pill pts" style="background:${c.color}">${pts.toFixed(1)} / 20 · ${c.label}</span>`;
     }
-    h+=`<div class="hint">Registrado: ${fmtValue(block.test,val)}${block.test==='abdominal'?' · pontuação considera repetições em 60s':''}${block.test==='corrida'?' · pace '+paceStr(val)+'/km':''}</div>`;
+    h+=`<div class="hint">Registrado: ${fmtValue(block.test,val)}${block.test==='abdominal'?' (em 60s)':''}${block.test==='corrida'?' · pace '+paceStr(val)+'/km':''} · ${LIMITE[block.test]}</div>`;
   }
+  // Meta de TREINO da semana — secundária, NÃO é a régua da prova
   const mi=metaInfo(block, val);
-  if(mi){ h=`<span class="metaind ${mi.cls}">${mi.txt} (meta ${fmtValue(block.test,mi.meta)})</span>`+h; }
+  if(mi){
+    const arrow = mi.txt==='Acima da meta' ? '↑' : (mi.txt==='Abaixo da meta' ? '↓' : '✓');
+    h+=`<div class="hint" style="margin-top:3px">🎯 Meta de treino da semana: ${fmtValue(block.test,mi.meta)} — você fez ${fmtValue(block.test,val)} ${arrow}</div>`;
+  }
   return h;
 }
 
