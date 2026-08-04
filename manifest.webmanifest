@@ -1,0 +1,26 @@
+{
+  "name": "Treino TAF — CFSd BM 2027",
+  "short_name": "Treino TAF",
+  "description": "Acompanhamento do plano de treino físico para o TAF/TCF do CFSd BM 2027.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
