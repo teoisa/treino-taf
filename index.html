@@ -289,6 +289,12 @@ function paceStr(sec){ // ritmo por km nos 2.400m (distância fixa = 2,4 km)
   let p=sec/2.4; let m=Math.floor(p/60); let s=Math.round(p-m*60); if(s===60){m++;s=0;}
   return `${m}:${String(s).padStart(2,'0')}`;
 }
+function maskTime(raw){ // máscara mm:ss montada a partir dos dígitos (os 2 últimos são os segundos)
+  let d=String(raw).replace(/\D/g,'').slice(-4);
+  if(d==='') return '';
+  d=d.padStart(3,'0');
+  return d.slice(0,-2)+':'+d.slice(-2);
+}
 function pointColor(pts){
   if(pts===0) return 'var(--red)';
   if(pts<=14) return 'var(--amb)';
@@ -370,12 +376,12 @@ function defaultPlan(){
       {day:4, focus:'Corrida (contínua / base)', blocks:[
         blk(n,4,0,'corrida', cD4, !!w.cD4of)
       ]},
-      {day:5, focus:'Natação + Shuttle run', blocks:[
-        blk(n,5,0,'natacao', w.nat, true),
-        blk(n,5,1,'shuttle', w.shu, true),
+      {day:5, focus:'Caminhada leve / mobilidade', blocks:[
+        blk(n,5,0,'caminhada', n===6?'Mobilidade leve e alongamento.':'Caminhada leve + mobilidade e alongamento.', false)
       ]},
-      {day:6, focus:'Caminhada leve / mobilidade', blocks:[
-        blk(n,6,0,'caminhada', n===6?'Mobilidade leve e alongamento.':'Caminhada leve + mobilidade e alongamento.', false)
+      {day:6, focus:'Natação + Shuttle run', blocks:[
+        blk(n,6,0,'natacao', w.nat, true),
+        blk(n,6,1,'shuttle', w.shu, true),
       ]},
       {day:7, focus:'Descanso total', blocks:[
         blk(n,7,0,'descanso', n===6? (w.obs||'Descanso total.') :'Descanso total. Prepare a próxima semana.', false)
@@ -505,8 +511,8 @@ function renderDia(){
       h+=`<div class="measure">
         <div class="ml">
           <label>${u.field}</label>
-          <input type="text" inputmode="${u.kind==='int'?'numeric':'decimal'}" placeholder="${u.ph}"
-                 value="${fmtEditable(block.test, val)}" data-input="${block.id}">
+          <input type="text" inputmode="${u.kind==='sec'?'decimal':'numeric'}" placeholder="${u.ph}"
+                 value="${fmtEditable(block.test, val)}" data-input="${block.id}" data-kind="${u.kind}">
           <button class="save" data-save="${block.id}">Salvar</button>
           ${val!=null?`<button class="clr" data-clr="${block.id}">×</button>`:''}
         </div>
@@ -809,6 +815,14 @@ view.addEventListener('click', e=>{
 view.addEventListener('change', e=>{
   if(e.target.id==='startDate'){ CFG.start=e.target.value || todayISO(); saveCfg(); goToday(); }
   if(e.target.id==='importFile'){ doImport(e.target.files[0]); }
+});
+// máscara mm:ss ao digitar nos campos de tempo (corrida / natação)
+view.addEventListener('input', e=>{
+  const el=e.target;
+  if(el.dataset && el.dataset.input && el.dataset.kind==='time'){
+    el.value = maskTime(el.value);
+    try{ el.setSelectionRange(el.value.length, el.value.length); }catch(_){}
+  }
 });
 // Enter no input salva
 view.addEventListener('keydown', e=>{
