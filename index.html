@@ -410,6 +410,7 @@ function corridaHTML(block){
   h+=`</tbody></table>`;
   if(block.volume) h+=`<div class="volume">Volume principal: <b>${esc(block.volume)}</b></div>`;
   if(block.oficial==='corrida'){ h+=timeMeasureHTML(block.id,'corrida','Tempo do teste 2.400 m (mm:ss)', bLog(block.id).value); }
+  h+=sessionLogHTML(block.id);
   return h;
 }
 
@@ -419,7 +420,17 @@ function natacaoHTML(block){
     <button class="check ${lg.done?'on':''}" data-check="${block.id}">✓</button></div>
     <div style="padding:12px 14px;font-size:13.5px;color:#cdd8f2">${esc(block.descricao)}</div>`;
   h+=timeMeasureHTML(block.id,'natacao','Tempo do 50 m (mm:ss) — opcional', bLog(block.id).value);
+  h+=sessionLogHTML(block.id);
   return h;
+}
+function sessionLogHTML(bid){
+  const lg=bLog(bid);
+  return `<div class="measure"><div class="ex-log">
+    <div class="f obs"><label>Como foi a sessão? (parciais, sensações)</label>
+      <input placeholder="ex: fiz 4/6 do principal, cansei no fim" value="${esc(lg.obs||'')}" data-blf="${bid}:obs"></div>
+    <div class="f"><label>Esforço (PSE 0–10)</label>
+      <input inputmode="numeric" placeholder="0–10" value="${esc(lg.pse||'')}" data-blf="${bid}:pse"></div>
+  </div></div>`;
 }
 
 function timeMeasureHTML(bid, test, label, val){
@@ -577,6 +588,7 @@ view.addEventListener('input',e=>{
 view.addEventListener('change',e=>{
   const el=e.target;
   if(el.dataset && el.dataset.exf){ const [id,field]=el.dataset.exf.split(':'); setEx(id,{[field]:el.value}); if(field==='carga') el.classList.toggle('done',!!el.value); toast('Salvo ✓'); return; }
+  if(el.dataset && el.dataset.blf){ const [id,field]=el.dataset.blf.split(':'); setB(id,{[field]:el.value}); toast('Salvo ✓'); return; }
   if(el.dataset && el.dataset.avalf){ const [test,kind]=el.dataset.avalf.split(':'); const v=parseVal(kind==='time'?'time':kind, el.value); setAval(test, v); render(); toast('Salvo ✓'); return; }
   if(el.id==='startDate'){ CFG.start=el.value||todayISO(); saveCfg(); goToday(); }
   if(el.id==='importFile'){ doImport(el.files[0]); }

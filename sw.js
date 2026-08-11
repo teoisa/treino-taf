@@ -1,5 +1,5 @@
 /* Service worker do Treino TAF — cache do "app shell" para abrir offline. */
-const CACHE = 'treino-taf-v5';
+const CACHE = 'treino-taf-v6';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.png'];
 
 self.addEventListener('install', (e) => {
